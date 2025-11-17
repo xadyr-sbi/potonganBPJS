@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Potongan BPJS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        .header-container {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .sbtp-fsbi {
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+        .calculator {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .info {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        button:hover {
+            background: linear-gradient(to right, #2980b9, #2573a7);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        .results {
+            margin-top: 25px;
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .result-table th, .result-table td {
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            text-align: left;
+        }
+        .result-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .result-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .result-table tr:hover {
+            background-color: #f1f7fd;
+        }
+        .total-row {
+            font-weight: bold;
+            background-color: #e8f4fc !important;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .note {
+            background-color: #fff9e6;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 14px;
+            border-left: 4px solid #f1c40f;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        h3 {
+            color: #2c3e50;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .header-container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .sbtp-fsbi {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-container">
+        <h1>Kalkulator Potongan BPJS</h1>
+        <div class="sbtp-fsbi">SBTP - FSBI</div>
+    </div>
+    
+    <div class="container">
+        <div class="calculator">
+            <h2>Hitung Potongan BPJS</h2>
+            <div class="form-group">
+                <label for="upah">Upah/Bulan (Rp):</label>
+                <input type="number" id="upah" placeholder="Masukkan jumlah upah">
+            </div>
+            <button id="hitung">Hitung Potongan</button>
+            
+            <div class="results" id="results">
+                <h2>Hasil Perhitungan</h2>
+                
+                <h3>BPJS Ketenagakerjaan</h3>
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Program</th>
+                            <th>Perusahaan</th>
+                            <th>Pekerja</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>JKK (Jaminan Kecelakaan Kerja)</td>
+                            <td id="jkkPerusahaan">Rp 0</td>
+                            <td id="jkkPekerja">Rp 0</td>
+                            <td id="jkkTotal">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td>JKM (Jaminan Kematian)</td>
+                            <td id="jkmPerusahaan">Rp 0</td>
+                            <td id="jkmPekerja">Rp 0</td>
+                            <td id="jkmTotal">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td>JHT (Jaminan Hari Tua)</td>
+                            <td id="jhtPerusahaan">Rp 0</td>
+                            <td id="jhtPekerja">Rp 0</td>
+                            <td id="jhtTotal">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td>JP (Jaminan Pensiun)</td>
+                            <td id="jpPerusahaan">Rp 0</td>
+                            <td id="jpPekerja">Rp 0</td>
+                            <td id="jpTotal">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td>JKP (Jaminan Kehilangan Pekerjaan)</td>
+                            <td id="jkpPerusahaan">Rp 0</td>
+                            <td id="jkpPekerja">Rp 0</td>
+                            <td id="jkpTotal">Rp 0</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>Total BPJS Ketenagakerjaan</td>
+                            <td id="totalKetenagakerjaanPerusahaan">Rp 0</td>
+                            <td id="totalKetenagakerjaanPekerja">Rp 0</td>
+                            <td id="totalKetenagakerjaan">Rp 0</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>BPJS Kesehatan</h3>
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Program</th>
+                            <th>Perusahaan</th>
+                            <th>Pekerja</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>BPJS Kesehatan (JKN)</td>
+                            <td id="kesehatanPerusahaan">Rp 0</td>
+                            <td id="kesehatanPekerja">Rp 0</td>
+                            <td id="kesehatanTotal">Rp 0</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>Total BPJS Kesehatan</td>
+                            <td id="totalKesehatanPerusahaan">Rp 0</td>
+                            <td id="totalKesehatanPekerja">Rp 0</td>
+                            <td id="totalKesehatan">Rp 0</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>Ringkasan Keseluruhan</h3>
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Keterangan</th>
+                            <th>Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Total Iuran Perusahaan</td>
+                            <td id="ringkasanPerusahaan">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td>Total Iuran Pekerja</td>
+                            <td id="ringkasanPekerja">Rp 0</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>Total Seluruh Iuran</td>
+                            <td id="ringkasanTotal">Rp 0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="info">
+            <h2>Informasi Iuran BPJS</h2>
+            
+            <h3>BPJS Ketenagakerjaan</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Program</th>
+                        <th>Total Iuran</th>
+                        <th>Ditanggung Perusahaan</th>
+                        <th>Ditanggung Pekerja</th>
+                        <th>Dasar Hukum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>JKK</td>
+                        <td>0,24% – 1,74%</td>
+                        <td>100%</td>
+                        <td>0%</td>
+                        <td>PP 44/2015</td>
+                    </tr>
+                    <tr>
+                        <td>JKM</td>
+                        <td>0,30%</td>
+                        <td>100%</td>
+                        <td>0%</td>
+                        <td>PP 44/2015</td>
+                    </tr>
+                    <tr>
+                        <td>JHT</td>
+                        <td>5,7%</td>
+                        <td>3,7%</td>
+                        <td>2%</td>
+                        <td>PP 46/2015</td>
+                    </tr>
+                    <tr>
+                        <td>JP</td>
+                        <td>3%</td>
+                        <td>2%</td>
+                        <td>1%</td>
+                        <td>PP 45/2015</td>
+                    </tr>
+                    <tr>
+                        <td>JKP</td>
+                        <td>0,46%</td>
+                        <td>0% (dibiayai pemerintah)</td>
+                        <td>0%</td>
+                        <td>PP 37/2021</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>BPJS Kesehatan</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Program</th>
+                        <th>Total Iuran</th>
+                        <th>Ditanggung Perusahaan</th>
+                        <th>Ditanggung Pekerja</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>BPJS Kesehatan (JKN)</td>
+                        <td>5% dari gaji</td>
+                        <td>4%</td>
+                        <td>1%</td>
+                        <td>Dasar: Perpres 64/2020</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="note">
+                <h4>Catatan Penting:</h4>
+                <ul>
+                    <li>Upah maksimal untuk perhitungan JP: Rp 10.547.400</li>
+                    <li>Upah maksimal untuk JKK/JKM/JHT memakai upah sebenarnya (tidak dibatasi)</li>
+                    <li>Batas upah perhitungan JKN maksimal: Rp 12.000.000</li>
+                    <li>Untuk JKK, menggunakan tingkat risiko minimum 0,24%</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('hitung').addEventListener('click', function() {
+            // Ambil nilai input
+            const upah = parseFloat(document.getElementById('upah').value);
+            
+            // Validasi input
+            if (isNaN(upah) || upah <= 0) {
+                alert('Masukkan jumlah upah yang valid!');
+                return;
+            }
+            
+            // Batas upah untuk perhitungan
+            const maxUpahJP = 10547400;
+            const maxUpahJKN = 12000000;
+            
+            // Hitung BPJS Ketenagakerjaan
+            // JKK menggunakan tingkat risiko minimum 0,24%
+            const jkk = upah * (0.24 / 100);
+            const jkm = upah * (0.30 / 100);
+            
+            // JHT menggunakan upah penuh
+            const jhtPerusahaan = upah * (3.7 / 100);
+            const jhtPekerja = upah * (2 / 100);
+            const jhtTotal = jhtPerusahaan + jhtPekerja;
+            
+            // JP menggunakan batas maksimal
+            const upahJP = Math.min(upah, maxUpahJP);
+            const jpPerusahaan = upahJP * (2 / 100);
+            const jpPekerja = upahJP * (1 / 100);
+            const jpTotal = jpPerusahaan + jpPekerja;
+            
+            // JKP dibiayai pemerintah
+            const jkp = upah * (0.46 / 100);
+            
+            // Total BPJS Ketenagakerjaan
+            const totalKetenagakerjaanPerusahaan = jkk + jkm + jhtPerusahaan + jpPerusahaan;
+            const totalKetenagakerjaanPekerja = jhtPekerja + jpPekerja;
+            const totalKetenagakerjaan = totalKetenagakerjaanPerusahaan + totalKetenagakerjaanPekerja + jkp;
+            
+            // Hitung BPJS Kesehatan
+            const upahJKN = Math.min(upah, maxUpahJKN);
+            const kesehatanPerusahaan = upahJKN * (4 / 100);
+            const kesehatanPekerja = upahJKN * (1 / 100);
+            const kesehatanTotal = kesehatanPerusahaan + kesehatanPekerja;
+            
+            // Total keseluruhan
+            const totalPerusahaan = totalKetenagakerjaanPerusahaan + kesehatanPerusahaan;
+            const totalPekerja = totalKetenagakerjaanPekerja + kesehatanPekerja;
+            const totalSemua = totalPerusahaan + totalPekerja + jkp;
+            
+            // Format angka ke Rupiah
+            function formatRupiah(angka) {
+                return 'Rp ' + angka.toFixed(0).replace(/\d(?=(\d{3})+$)/g, '$&.');
+            }
+            
+            // Tampilkan hasil BPJS Ketenagakerjaan
+            document.getElementById('jkkPerusahaan').textContent = formatRupiah(jkk);
+            document.getElementById('jkkPekerja').textContent = formatRupiah(0);
+            document.getElementById('jkkTotal').textContent = formatRupiah(jkk);
+            
+            document.getElementById('jkmPerusahaan').textContent = formatRupiah(jkm);
+            document.getElementById('jkmPekerja').textContent = formatRupiah(0);
+            document.getElementById('jkmTotal').textContent = formatRupiah(jkm);
+            
+            document.getElementById('jhtPerusahaan').textContent = formatRupiah(jhtPerusahaan);
+            document.getElementById('jhtPekerja').textContent = formatRupiah(jhtPekerja);
+            document.getElementById('jhtTotal').textContent = formatRupiah(jhtTotal);
+            
+            document.getElementById('jpPerusahaan').textContent = formatRupiah(jpPerusahaan);
+            document.getElementById('jpPekerja').textContent = formatRupiah(jpPekerja);
+            document.getElementById('jpTotal').textContent = formatRupiah(jpTotal);
+            
+            document.getElementById('jkpPerusahaan').textContent = formatRupiah(0);
+            document.getElementById('jkpPekerja').textContent = formatRupiah(0);
+            document.getElementById('jkpTotal').textContent = formatRupiah(jkp);
+            
+            document.getElementById('totalKetenagakerjaanPerusahaan').textContent = formatRupiah(totalKetenagakerjaanPerusahaan);
+            document.getElementById('totalKetenagakerjaanPekerja').textContent = formatRupiah(totalKetenagakerjaanPekerja);
+            document.getElementById('totalKetenagakerjaan').textContent = formatRupiah(totalKetenagakerjaan);
+            
+            // Tampilkan hasil BPJS Kesehatan
+            document.getElementById('kesehatanPerusahaan').textContent = formatRupiah(kesehatanPerusahaan);
+            document.getElementById('kesehatanPekerja').textContent = formatRupiah(kesehatanPekerja);
+            document.getElementById('kesehatanTotal').textContent = formatRupiah(kesehatanTotal);
+            
+            document.getElementById('totalKesehatanPerusahaan').textContent = formatRupiah(kesehatanPerusahaan);
+            document.getElementById('totalKesehatanPekerja').textContent = formatRupiah(kesehatanPekerja);
+            document.getElementById('totalKesehatan').textContent = formatRupiah(kesehatanTotal);
+            
+            // Tampilkan ringkasan
+            document.getElementById('ringkasanPerusahaan').textContent = formatRupiah(totalPerusahaan);
+            document.getElementById('ringkasanPekerja').textContent = formatRupiah(totalPekerja);
+            document.getElementById('ringkasanTotal').textContent = formatRupiah(totalSemua);
+            
+            // Tampilkan hasil
+            document.getElementById('results').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
